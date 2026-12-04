@@ -48,7 +48,7 @@ USE TPM_GEN         ,ONLY : LENABLED, NOUT,NDEF_RESOL
 USE TPM_DISTR       ,ONLY : D,NPRTRV
 USE TPM_GEOMETRY    ,ONLY : G
 USE TPM_FIELDS      ,ONLY : F
-USE TPM_FFTW        ,ONLY : DESTROY_PLANS_FFTW, EXPORT_FFTW_WISDOM
+USE TPM_FFTW        ,ONLY : DESTROY_PLANS_FFTW, EXPORT_FFTW_WISDOM, LUSE_MEASURE
 USE TPM_FLT         ,ONLY : S
 USE TPM_CTL         ,ONLY : C
 USE SEEFMM_MIX      ,ONLY : FREE_SEEFMM
@@ -171,11 +171,13 @@ ELSE
   LENABLED(KRESOL)=.FALSE.
   NDEF_RESOL = COUNT(LENABLED)
 
-  IF (NDEF_RESOL==0) THEN
-    WRITE(NOUT,*) 'Exporting FFTW wisdom from DEALLOC_RESOL_MOD'
-    CALL EXPORT_FFTW_WISDOM
-  ELSE
-    WRITE(NOUT,*) 'Not exporting FFTW wisdom yet, number of still active resols=',ndef_resol
+  IF (LUSE_MEASURE) THEN
+    IF (NDEF_RESOL==0) THEN
+      WRITE(NOUT,*) 'Exporting FFTW wisdom from DEALLOC_RESOL_MOD'
+      CALL EXPORT_FFTW_WISDOM
+    ELSE
+      WRITE(NOUT,*) 'Not exporting FFTW wisdom yet, number of still active resols=',ndef_resol
+    ENDIF
   ENDIF
   ! Do not stay on a disabled resolution
   DO JRESOL=1,SIZE(LENABLED)
